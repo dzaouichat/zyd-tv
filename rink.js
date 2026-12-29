@@ -2,7 +2,7 @@
 (function () {
   var c = document.getElementById("rink"); if (!c) return;
   var g = c.getContext("2d"), trail = document.createElement("canvas"), t = trail.getContext("2d");
-  var S = 3, H = 62, W = 130, TOP = 17, BOT = 49, DUR = 12, OFF = 10, N = 6;
+  var S = 2, H = 62, W = 130, TOP = 17, BOT = 49, DUR = 12, OFF = 10, N = 6;
   var sparks = [], hop = 0, clock = 0, nextBoom = 6, balls = [];
   var forced = parseInt((location.search.match(/[?&]scene=(\d)/) || [])[1], 10);
   var scene = isNaN(forced) ? 0 : forced % N, time = 0, last = 0, actors, puck, visible = true;
@@ -220,21 +220,6 @@
       return true;
     });
   }
-  var DIGITS = {"2": "111001111100111", "0": "111101101101111", "7": "111001010010010"};
-  function sign(x, y) {
-    R(x + 2, y - 3, 1, 3, "#7a5231"); R(x + 18, y - 3, 1, 3, "#7a5231");
-    R(x, y - 12, 21, 9, "#7d1d24"); R(x + 1, y - 11, 19, 7, "#b3262f");
-    "2027".split("").forEach(function (ch, n) {
-      for (var i = 0; i < 15; i++) if (DIGITS[ch][i] === "1") R(x + 3 + n * 4 + i % 3, y - 10 + Math.floor(i / 3), 1, 1, "#ffe9a8");
-    });
-    for (var k = 0; k < 21; k += 4) R(x + k, y - 13, 1, 1, (Math.floor(clock * 3) + k / 4) % 2 ? "#ffd75e" : "#5ee0ff");
-  }
-  function pine(x, y, h) {
-    R(x - 1, y - 2, 2, 2, "#6b4a2f");
-    for (var i = 0; i < h; i++) { var w = 1 + Math.floor((h - i) % 5 === 0 ? (h - i) * 0.42 + 1 : (h - i) * 0.42); R(x - w, y - h - 2 + (h - i) - 1, w * 2, 1, i % 5 === 4 ? "#e4f0fa" : "#1f6b52"); }
-    for (var k = 0; k < 7; k++) R(x - 3 + (k * 5) % 7, y - 3 - (k * 7) % (h - 6), 1, 1, (Math.floor(clock * 2.5) + k) % 3 ? ["#ff4d5a", "#ffd75e", "#5ee0ff"][k % 3] : "#ffffff");
-    R(x - 1, y - h - 4, 2, 2, "#ffd75e");
-  }
   function snowman(x, y) {
     var w = Math.sin(clock * 3) > 0 ? 1 : 0;
     shadow(x, y, 11);
@@ -262,11 +247,7 @@
     sleigh();
   }
   function decor() {
-    var y = TOP + OFF;
-    pine(7, y, 19); pine(15, y - 1, 13); pine(W - 6, y, 16);
-    snowman(Math.round(W * 0.27), y);
-    sign(Math.round(W * 0.56), y - 1);
-    if (W > 220) { pine(Math.round(W * 0.42), y, 15); pine(Math.round(W * 0.85), y, 21); }
+    snowman(Math.round(W * 0.16), TOP + OFF);
   }
 
   function ground() {
