@@ -7,8 +7,8 @@
 <link rel="icon" href="favicon.png?v=3">
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#0d0f14;color:#eef0f4;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;text-align:center}
-main{width:100%;max-width:420px;background:#171a22;border:1px solid #262a36;border-radius:20px;padding:32px 24px}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:24px 24px 0;overflow-x:hidden;background:#0d0f14;color:#eef0f4;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;text-align:center}
+main{margin:auto 0;width:100%;max-width:420px;background:#171a22;border:1px solid #262a36;border-radius:20px;padding:32px 24px}
 .owl{position:relative;width:190px;height:190px;margin:0 auto}
 .owl img{position:absolute;top:0;left:0;width:100%;height:100%}
 .owl .base{filter:drop-shadow(0 0 10px rgba(190,200,220,.28))}
@@ -21,12 +21,40 @@ p{margin:6px 0;color:#a9afbd}
 .count{margin-top:26px;padding-top:20px;border-top:1px solid #262a36}
 .count b{display:block;font-size:2.6rem;color:#fff;direction:ltr}
 small{display:block;margin-top:8px;color:#7d8494;line-height:1.6}
+#rink{display:block;flex:none;width:calc(100% + 48px);height:186px;margin:8px -24px 0;image-rendering:pixelated;touch-action:manipulation;cursor:pointer}
+@media (max-width:520px),(max-height:900px){
+body{padding-top:10px}
+main{padding:16px 18px}
+.owl{width:124px;height:124px}
+h1{margin:8px 0 2px;font-size:1.6rem}
+p{margin:3px 0}
+.btn{margin-top:9px;padding:10px}
+.count{margin-top:12px;padding-top:8px}
+.count b{font-size:1.9rem}
+}
+.aurora{position:fixed;left:-25%;top:0;width:150%;height:60vh;z-index:-1;pointer-events:none;background:radial-gradient(45% 35% at 28% 22%,rgba(52,230,160,.22),transparent 70%),radial-gradient(40% 30% at 70% 14%,rgba(90,130,255,.24),transparent 70%),radial-gradient(35% 28% at 52% 38%,rgba(180,90,255,.14),transparent 70%);animation:aurora 14s ease-in-out infinite alternate}
+@keyframes aurora{from{transform:translateX(-8%) scaleY(.85);opacity:.6}to{transform:translateX(8%) scaleY(1.15);opacity:1}}
+main{position:relative}
+.lights{position:absolute;top:-4px;left:18px;right:18px;display:flex;justify-content:space-between;border-top:1px solid #2f4a3c;pointer-events:none}
+.lights i{width:7px;height:9px;border-radius:50%;background:#ff4d5a;box-shadow:0 0 8px currentColor;color:#ff4d5a;animation:blink 1.8s infinite}
+.lights i:nth-child(3n+2){background:#ffd75e;color:#ffd75e;animation-delay:.6s}
+.lights i:nth-child(3n){background:#5ee0ff;color:#5ee0ff;animation-delay:1.2s}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.owl{cursor:pointer;touch-action:manipulation}
+.hat{position:absolute;left:31%;top:-3%;width:34%;transform:rotate(-13deg);pointer-events:none}
+.hoot{position:absolute;top:8%;right:-22%;background:#fff;color:#171a22;border-radius:14px;padding:5px 11px;font-weight:700;font-size:.95rem;white-space:nowrap;opacity:0;transform:scale(.6);transition:.2s;pointer-events:none}
+.owl.hooting .hoot{opacity:1;transform:scale(1)}
+.owl.hooting{animation:wiggle .5s ease-in-out 2}
+@keyframes wiggle{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+@media (prefers-reduced-motion:reduce){.aurora,.lights i,.owl.hooting{animation:none}}
 #snow{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:10}
 </style>
 </head>
 <body>
+<div class="aurora" aria-hidden="true"></div>
 <main>
-<div class="owl"><img class="base" src="logo.png?v=3" alt="ZYD TV"><img class="eyes" src="eyes.png?v=4" alt=""></div>
+<div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="owl"><img class="base" src="logo.png?v=3" alt="ZYD TV"><img class="eyes" src="eyes.png?v=4" alt=""><svg class="hat" viewBox="0 0 64 44" aria-hidden="true"><path d="M8 34C12 14 26 4 40 6c10 2 16 10 18 22l-7 1c-2-7-5-10-9-11l5 16z" fill="#d42f3b"/><rect x="4" y="30" width="48" height="11" rx="5.5" fill="#f4f7fb"/><circle cx="56" cy="31" r="7" fill="#f4f7fb"/></svg><span class="hoot" aria-hidden="true">هوو هوو!</span></div>
 <h1>ZYD TV</h1>
 <p><span id="vw" hidden>الإصدار <bdi id="ver"></bdi> · </span>أندرويد 7 فأحدث</p>
 <a class="btn" href="https://github.com/dzaouichat/zyd-tv/releases/latest/download/app-arm64-v8a-release.apk">تحميل التطبيق<span id="s64w" hidden> (<bdi id="s64"></bdi>)</span><br><small style="color:#ffe3e5;margin:2px 0 0">لأغلب الهواتف الحديثة · <bdi>arm64</bdi></small></a>
@@ -36,6 +64,7 @@ small{display:block;margin-top:8px;color:#7d8494;line-height:1.6}
 <b id="n" aria-live="polite">…</b>
 </div>
 </main>
+<canvas id="rink" aria-hidden="true"></canvas>
 <script>
 (function () {
   var el = document.getElementById("n");
@@ -116,6 +145,16 @@ small{display:block;margin-top:8px;color:#7d8494;line-height:1.6}
   size();
   window.addEventListener("resize", size);
   requestAnimationFrame(draw);
+})();
+</script>
+<script src="rink.js?v=2"></script>
+<script>
+(function () {
+  var o = document.querySelector(".owl"), t;
+  o.addEventListener("click", function () {
+    o.classList.add("hooting"); clearTimeout(t);
+    t = setTimeout(function () { o.classList.remove("hooting"); }, 1400);
+  });
 })();
 </script>
 </body>
