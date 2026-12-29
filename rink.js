@@ -383,7 +383,7 @@
     var i;
     for (i = 0; i < W; i += 13) if (Math.sin(clock * 2 + i) > -0.4) sparkle(i + (i % 7), 2 + (i * 7) % 17, 0.8 + (i % 3) * 0.45, "rgba(225,240,255,.8)");
     var mx = Math.round(W * 0.72);
-    var halo = g.createRadialGradient(mx + 3, 8, 2, mx + 3, 8, 10); halo.addColorStop(0, "rgba(246,239,201,.16)"); halo.addColorStop(1, "rgba(246,239,201,0)"); E(mx + 3, 8, 10, 10, halo);
+    var halo = g.createRadialGradient(mx + 3, 8, 2, mx + 3, 8, 8); halo.addColorStop(0, "rgba(246,239,201,.16)"); halo.addColorStop(1, "rgba(246,239,201,0)"); E(mx + 3, 8, 8, 8, halo);
     P("M" + (mx + 4) + " 2 C" + (mx - 4) + " 3 " + (mx - 4) + " 14 " + (mx + 5) + " 14 C" + (mx + 7) + " 14 " + (mx + 8.4) + " 13 " + (mx + 9) + " 12 C" + mx + " 13 " + (mx - 1) + " 5 " + (mx + 4) + " 2 Z", "#f6efc9");
     E(mx + 0.6, 7, 0.8, 0.8, "#e0d6a6"); E(mx + 2.2, 11.4, 1, 0.8, "#e0d6a6");
   }
