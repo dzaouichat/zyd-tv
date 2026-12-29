@@ -40,6 +40,9 @@ main{position:relative}
 @keyframes wiggle{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
 @media (prefers-reduced-motion:reduce){.aurora,.owl.hooting{animation:none}}
 #snow{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:10}
+.fb{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:7px 16px;border-radius:999px;border:1px solid #2f4a7a;color:#eef0f4;text-decoration:none;font-size:.95rem}
+.fb svg{width:22px;height:22px;flex:none}
+@media (max-width:520px),(max-height:900px){.fb{margin-top:8px;padding:5px 14px;font-size:.9rem}.fb svg{width:19px;height:19px}}
 </style>
 </head>
 <body>
@@ -54,6 +57,7 @@ main{position:relative}
 <p>عدد التحميلات</p>
 <b id="n" aria-live="polite">…</b>
 </div>
+<a class="fb" href="https://www.facebook.com/profile.php?id=61597911728771" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877f2"/><path fill="#fff" d="M13.4 24v-8.4h2.8l.5-3.6h-3.3V9.7c0-1 .5-1.800 1.9-1.8h1.6V4.800s-1.300-.2-2.5-.2c-2.600 0-4.200 1.500-4.200 4.3V12H7.400v3.6h2.8V24z"/></svg>صفحتنا على فيسبوك</a>
 </main>
 <canvas id="rink" aria-hidden="true"></canvas>
 <script>
