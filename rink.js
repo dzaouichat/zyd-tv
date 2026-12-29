@@ -2,7 +2,7 @@
 (function () {
   var c = document.getElementById("rink"); if (!c) return;
   var g = c.getContext("2d"), trail = document.createElement("canvas"), t = trail.getContext("2d");
-  var S = 2, H = 62, W = 130, TOP = 17, BOT = 49, DUR = 12, OFF = 10, N = 6;
+  var S = 2, H = 50, W = 130, TOP = 17, BOT = 49, DUR = 12, OFF = 7, N = 6;
   var sparks = [], hop = 0, clock = 0, nextBoom = 6, balls = [];
   var forced = parseInt((location.search.match(/[?&]scene=(\d)/) || [])[1], 10);
   var scene = isNaN(forced) ? 0 : forced % N, time = 0, last = 0, actors, puck, visible = true;
@@ -162,6 +162,7 @@
     [-3, -1.2, 1.6, 3.1].forEach(function (k, i) { P("M" + (x + k - 0.45) + " " + (y - 6.6 + Math.abs(k) * 0.35) + " l0.9 0 l-0.45 " + (1.4 + (i % 2)) + " Z", "#d8f0ff"); });
   }
 
+  function low(y) { return y <= 25 ? y : 25 + (y - 25) * 0.6; }
   function mk(n, fn) { var a = []; for (var i = 0; i < n; i++) a.push(fn(i)); return a; }
   function setup() {
     t.clearRect(0, 0, W, H); time = 0; balls = [];
@@ -177,7 +178,7 @@
     }
   }
 
-  function mark(x, y) { R(x - 2.4, y + 0.2, 1.3, 0.35, "rgba(200,228,250,.6)", t); R(x + 1.6, y + 1, 1.3, 0.35, "rgba(200,228,250,.45)", t); }
+  function mark(x, y) { y = low(y); R(x - 2.4, y + 0.2, 1.3, 0.35, "rgba(200,228,250,.6)", t); R(x + 1.6, y + 1, 1.3, 0.35, "rgba(200,228,250,.45)", t); }
 
   function hockey(dt) {
     var l = 12, r = W - 12;
@@ -210,7 +211,7 @@
       if (!fall && !spin) a.x += a.v * dt;
       if (a.x < 8 || a.x > W - 8) { a.v *= -1; a.x = clamp(a.x, 8, W - 8); }
       var y = a.y + Math.sin(a.p * 0.6) * 3, dir = a.v > 0 ? 1 : -1;
-      if (spin) { dir = Math.floor(time * 12) % 2 ? 1 : -1; R(a.x + Math.cos(time * 14) * 7, y + Math.sin(time * 14) * 2, 0.7, 0.7, "#dff0ff", t); }
+      if (spin) { dir = Math.floor(time * 12) % 2 ? 1 : -1; R(a.x + Math.cos(time * 14) * 7, low(y) + Math.sin(time * 14) * 2, 0.7, 0.7, "#dff0ff", t); }
       else if (!fall) mark(a.x, y);
       return {y: y, draw: function () {
         if (fall) { // sitting on the ice, seeing stars
@@ -336,9 +337,9 @@
     });
     balls = balls.filter(function (b) {
       b.k += dt * 1.3;
-      if (b.k >= 1) { b.to.hit = 0.5; burst(b.x1, b.y1 + OFF, "#ffffff", 8, 16); return false; }
+      if (b.k >= 1) { b.to.hit = 0.5; burst(b.x1, low(b.y1 + 9) - 9 + OFF, "#ffffff", 8, 16); return false; }
       var x = b.x0 + (b.x1 - b.x0) * b.k, y = b.y0 + (b.y1 - b.y0) * b.k - Math.sin(b.k * Math.PI) * 12;
-      list.push({y: 99, draw: function () {
+      list.push({y: 99, ground: b.y0 + 12 + (b.to.y - b.y0 - 12) * b.k, draw: function () {
         var bx = x - (b.x1 - b.x0) * 0.04; E(bx, y + 0.3, 1, 1, "rgba(255,255,255,.45)"); E(bx - (b.x1 - b.x0) * 0.035, y + 0.8, 0.6, 0.6, "rgba(255,255,255,.25)");
         E(x, y, 1.8, 1.8, "#ffffff", "rgba(90,130,170,.8)"); E(x + 0.4, y + 0.5, 0.9, 0.8, "#d6e6f5");
       }});
@@ -436,7 +437,7 @@
     g.clearRect(0, 0, W, H); scenery(); ground(); decor(); g.drawImage(trail, 0, OFF, trail.width / K, trail.height / K);
     var jump = hop ? Math.round(Math.abs(Math.sin(hop * 9)) * 5) : 0;
     g.save(); g.translate(0, OFF - jump);
-    list.sort(function (a, b) { return a.y - b.y; }).forEach(function (o) { o.draw(); });
+    list.sort(function (a, b) { return a.y - b.y; }).forEach(function (o) { var gy = o.ground || o.y; g.save(); g.translate(0, low(gy) - gy); o.draw(); g.restore(); });
     g.restore();
     if (fade > 0) { g.globalAlpha = Math.min(1, fade); ground(); decor(); g.globalAlpha = 1; }
     effects(dt);
