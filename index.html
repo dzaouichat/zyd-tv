@@ -33,21 +33,34 @@ small{display:block;margin-top:8px;color:#7d8494;line-height:1.6}
 </div>
 </main>
 <script>
-(async function () {
+(function () {
   var el = document.getElementById("n");
-  try {
-    var r = await fetch("https://api.github.com/repos/dzaouichat/zyd-tv/releases?per_page=100", {cache: "no-store", headers: {Accept: "application/vnd.github+json"}});
-    if (!r.ok) throw new Error(r.status);
-    var total = 0;
-    (await r.json()).forEach(function (rel) {
-      rel.assets.forEach(function (a) { if (a.name.endsWith(".apk")) total += a.download_count; });
-    });
-    el.textContent = total.toLocaleString("en-US");
-  } catch (e) {
-    el.textContent = "غير متاح الآن";
-    el.style.fontSize = "1.1rem";
-    el.style.direction = "rtl";
+  var shown = false, last = 0;
+  function load(retry) {
+    last = Date.now();
+    fetch("https://api.github.com/repos/dzaouichat/zyd-tv/releases?per_page=100", {cache: "no-store", headers: {Accept: "application/vnd.github+json"}})
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (rels) {
+        var total = 0;
+        rels.forEach(function (rel) {
+          rel.assets.forEach(function (a) { if (a.name.endsWith(".apk")) total += a.download_count; });
+        });
+        el.textContent = total.toLocaleString("en-US");
+        el.style.fontSize = el.style.direction = "";
+        shown = true;
+      })
+      .catch(function () {
+        if (retry) { setTimeout(function () { load(false); }, 3000); return; }
+        if (shown) return;
+        el.textContent = "غير متاح الآن";
+        el.style.fontSize = "1.1rem";
+        el.style.direction = "rtl";
+      });
   }
+  load(true);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && Date.now() - last > 60000) load(true);
+  });
 })();
 </script>
 </body>
