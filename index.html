@@ -28,9 +28,9 @@ small{display:block;margin-top:8px;color:#7d8494;line-height:1.6}
 <main>
 <div class="owl"><img class="base" src="logo.png?v=3" alt="ZYD TV"><img class="eyes" src="eyes.png?v=4" alt=""></div>
 <h1>ZYD TV</h1>
-<p>الإصدار <bdi>1.0.10</bdi> · أندرويد 7 فأحدث</p>
-<a class="btn" href="https://github.com/dzaouichat/zyd-tv/releases/download/v1.0.10/app-arm64-v8a-release.apk">تحميل التطبيق (<bdi>4.6 MB</bdi>)<br><small style="color:#ffe3e5;margin:2px 0 0">لأغلب الهواتف الحديثة · <bdi>arm64</bdi></small></a>
-<a class="btn alt" href="https://github.com/dzaouichat/zyd-tv/releases/download/v1.0.10/app-armeabi-v7a-release.apk">نسخة الأجهزة القديمة وبعض أجهزة التلفاز<br><small style="margin:2px 0 0"><bdi>32-bit · 4.4 MB</bdi></small></a>
+<p><span id="vw" hidden>الإصدار <bdi id="ver"></bdi> · </span>أندرويد 7 فأحدث</p>
+<a class="btn" href="https://github.com/dzaouichat/zyd-tv/releases/latest/download/app-arm64-v8a-release.apk">تحميل التطبيق<span id="s64w" hidden> (<bdi id="s64"></bdi>)</span><br><small style="color:#ffe3e5;margin:2px 0 0">لأغلب الهواتف الحديثة · <bdi>arm64</bdi></small></a>
+<a class="btn alt" href="https://github.com/dzaouichat/zyd-tv/releases/latest/download/app-armeabi-v7a-release.apk">نسخة الأجهزة القديمة وبعض أجهزة التلفاز<br><small style="margin:2px 0 0"><bdi>32-bit<span id="s32"></span></bdi></small></a>
 <div class="count">
 <p>عدد التحميلات</p>
 <b id="n" aria-live="polite">…</b>
@@ -40,15 +40,33 @@ small{display:block;margin-top:8px;color:#7d8494;line-height:1.6}
 (function () {
   var el = document.getElementById("n");
   var shown = false, last = 0;
-  function load(retry) {
-    last = Date.now();
-    fetch("https://api.github.com/repos/dzaouichat/zyd-tv/releases?per_page=100", {cache: "no-store", headers: {Accept: "application/vnd.github+json"}})
+  function releases(page, all) {
+    return fetch("https://api.github.com/repos/dzaouichat/zyd-tv/releases?per_page=100&page=" + page, {cache: "no-store", headers: {Accept: "application/vnd.github+json"}})
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (rels) {
-        var total = 0;
+        all = all.concat(rels);
+        return rels.length === 100 && page < 10 ? releases(page + 1, all) : all;
+      });
+  }
+  function show(rel) {
+    var size = {};
+    rel.assets.forEach(function (a) { size[a.name] = (a.size / 1048576).toFixed(1) + " MB"; });
+    document.getElementById("ver").textContent = rel.tag_name.replace(/^v/, "");
+    document.getElementById("vw").hidden = false;
+    var a = size["app-arm64-v8a-release.apk"], b = size["app-armeabi-v7a-release.apk"];
+    if (a) { document.getElementById("s64").textContent = a; document.getElementById("s64w").hidden = false; }
+    if (b) document.getElementById("s32").textContent = " · " + b;
+  }
+  function load(retry) {
+    last = Date.now();
+    releases(1, [])
+      .then(function (rels) {
+        var total = 0, latest = null;
         rels.forEach(function (rel) {
           rel.assets.forEach(function (a) { if (a.name.endsWith(".apk")) total += a.download_count; });
+          if (!rel.draft && !rel.prerelease && (!latest || rel.published_at > latest.published_at)) latest = rel;
         });
+        if (latest) show(latest);
         el.textContent = total.toLocaleString("en-US");
         el.style.fontSize = el.style.direction = "";
         shown = true;
