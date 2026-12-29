@@ -229,22 +229,11 @@
     R(x - 4, y - 14, 8, 1, "#20242c"); R(x - 2, y - 17, 5, 3, "#20242c");
     R(x - 8, y - 7, 3, 1, "#8a5a34"); R(x + 5, y - 8 - w, 2, 1, "#8a5a34"); R(x + 7, y - 9 - w * 2, 1, 2, "#8a5a34");
   }
-  function sleigh() {
-    var k = (clock % 19) / 9; if (k > 1) return;
-    var x = -50 + k * (W + 100), y = 7 + Math.sin(k * 9) * 2;
-    for (var i = 1; i < 14; i += 2) R(x - 4 - i * 2, y + (i % 4), 1, 1, "rgba(255,225,130," + (0.9 - i / 16) + ")");
-    R(x, y, 9, 3, "#c22b36"); R(x - 1, y - 2, 3, 3, "#8a5a34"); R(x, y + 4, 11, 1, "#d8c48a"); R(x + 4, y - 4, 3, 4, "#e53945"); R(x + 4, y - 6, 3, 2, "#f0c39c"); R(x + 3, y - 7, 4, 1, "#ffffff");
-    for (var r = 0; r < 2; r++) { var rx = x + 14 + r * 11, s = Math.sin(clock * 14 + r * 2) > 0 ? 1 : 0;
-      R(rx, y, 6, 3, "#a4713f"); R(rx + 5, y - 2, 3, 3, "#a4713f"); R(rx + 6, y - 4, 1, 2, "#e9d3ae"); R(rx + s, y + 3, 1, 2, "#a4713f"); R(rx + 5 - s, y + 3, 1, 2, "#a4713f");
-      R(rx - 5, y + 1, 5, 1, "rgba(255,240,200,.4)"); }
-    R(x + 33, y - 1, 1, 1, "#ff3040");
-  }
   function scenery() {
     var i;
     for (i = 0; i < W; i += 13) if (Math.sin(clock * 2 + i) > -0.4) R(i + (i % 7), 2 + (i * 7) % 17, 1, 1, "rgba(225,240,255,.7)");
     var mx = Math.round(W * 0.72);
     R(mx, 3, 5, 9, "#f6efc9"); R(mx - 2, 5, 9, 5, "#f6efc9"); R(mx + 2, 3, 6, 7, "#0d0f14");
-    sleigh();
   }
   function decor() {
     snowman(Math.round(W * 0.16), TOP + OFF);

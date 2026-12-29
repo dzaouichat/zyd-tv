@@ -41,8 +41,6 @@ main{position:relative}
 .lights i:nth-child(3n){background:#5ee0ff;color:#5ee0ff;animation-delay:1.2s}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
 .owl{cursor:pointer;touch-action:manipulation}
-.hoot{position:absolute;top:8%;right:-22%;background:#fff;color:#171a22;border-radius:14px;padding:5px 11px;font-weight:700;font-size:.95rem;white-space:nowrap;opacity:0;transform:scale(.6);transition:.2s;pointer-events:none}
-.owl.hooting .hoot{opacity:1;transform:scale(1)}
 .owl.hooting{animation:wiggle .5s ease-in-out 2}
 @keyframes wiggle{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
 @media (prefers-reduced-motion:reduce){.aurora,.lights i,.owl.hooting{animation:none}}
@@ -53,7 +51,7 @@ main{position:relative}
 <div class="aurora" aria-hidden="true"></div>
 <main>
 <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<div class="owl"><img class="base" src="logo.png?v=3" alt="ZYD TV"><img class="eyes" src="eyes.png?v=4" alt=""><span class="hoot" aria-hidden="true">هوو هوو!</span></div>
+<div class="owl"><img class="base" src="logo.png?v=3" alt="ZYD TV"><img class="eyes" src="eyes.png?v=4" alt=""></div>
 <h1>ZYD TV</h1>
 <p><span id="vw" hidden>الإصدار <bdi id="ver"></bdi> · </span>أندرويد 7 فأحدث</p>
 <a class="btn" href="https://github.com/dzaouichat/zyd-tv/releases/latest/download/app-arm64-v8a-release.apk">تحميل التطبيق<span id="s64w" hidden> (<bdi id="s64"></bdi>)</span><br><small style="color:#ffe3e5;margin:2px 0 0">لأغلب الهواتف الحديثة · <bdi>arm64</bdi></small></a>
@@ -146,7 +144,7 @@ main{position:relative}
   requestAnimationFrame(draw);
 })();
 </script>
-<script src="rink.js?v=3"></script>
+<script src="rink.js?v=4"></script>
 <script>
 (function () {
   var o = document.querySelector(".owl"), t;
