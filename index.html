@@ -21,11 +21,12 @@ p{margin:6px 0;color:#a9afbd}
 .count{margin-top:26px;padding-top:20px;border-top:1px solid #262a36}
 .count b{display:block;font-size:2.6rem;color:#fff;direction:ltr}
 small{display:block;margin-top:8px;color:#7d8494;line-height:1.6}
+#snow{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:10}
 </style>
 </head>
 <body>
 <main>
-<div class="owl"><img class="base" src="logo.png?v=3" alt="ZYD TV"><img class="eyes" src="eyes.png?v=3" alt=""></div>
+<div class="owl"><img class="base" src="logo.png?v=3" alt="ZYD TV"><img class="eyes" src="eyes.png?v=4" alt=""></div>
 <h1>ZYD TV</h1>
 <p>الإصدار <bdi>1.0.10</bdi> · أندرويد 7 فأحدث</p>
 <a class="btn" href="https://github.com/dzaouichat/zyd-tv/releases/download/v1.0.10/app-arm64-v8a-release.apk">تحميل التطبيق (<bdi>4.6 MB</bdi>)<br><small style="color:#ffe3e5;margin:2px 0 0">لأغلب الهواتف الحديثة · <bdi>arm64</bdi></small></a>
@@ -64,6 +65,39 @@ small{display:block;margin-top:8px;color:#7d8494;line-height:1.6}
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && Date.now() - last > 60000) load(true);
   });
+})();
+</script>
+<canvas id="snow" aria-hidden="true"></canvas>
+<script>
+(function () {
+  var c = document.getElementById("snow"), x = c.getContext("2d"), w = 0, h = 0, flakes = [], last = 0;
+  function flake(y) {
+    var r = 0.8 + Math.random() * 2;
+    return {x: Math.random() * w, y: y, r: r, v: 18 + r * 14, p: Math.random() * 6.28, a: 0.3 + Math.random() * 0.4};
+  }
+  function size() {
+    var d = window.devicePixelRatio || 1;
+    w = window.innerWidth; h = window.innerHeight;
+    c.width = w * d; c.height = h * d; x.setTransform(d, 0, 0, d, 0, 0);
+    var n = Math.min(110, Math.round(w / 9) + 20);
+    while (flakes.length < n) flakes.push(flake(Math.random() * h));
+    flakes.length = n;
+  }
+  function draw(t) {
+    var dt = Math.min((t - last) / 1000, 0.05); last = t;
+    x.clearRect(0, 0, w, h);
+    x.fillStyle = "#fff";
+    flakes.forEach(function (f, i) {
+      f.y += f.v * dt; f.p += dt; f.x += Math.sin(f.p) * 12 * dt;
+      if (f.y > h + 4) flakes[i] = f = flake(-4);
+      x.globalAlpha = f.a;
+      x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.29); x.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  size();
+  window.addEventListener("resize", size);
+  requestAnimationFrame(draw);
 })();
 </script>
 </body>
