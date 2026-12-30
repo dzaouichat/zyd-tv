@@ -237,7 +237,8 @@
 
   function fishing() {
     var cx = Math.round(W / 2), hx = cx + 13, y = 40, cyc = time % 5, list = [];
-    list.push({y: 27, draw: function () { igloo(Math.max(22, cx - 40), 30); }});
+    // on narrow screens the igloo moves right so it does not hide the family
+    list.push({y: 27, draw: function () { igloo(cx - 58 > Math.max(30, W * 0.16) + 40 ? cx - 40 : W - 24, 30); }});
     list.push({y: y - 1, draw: function () {
       E(hx, y + 0.4, 9.4, 3.1, "#d6ecfa", INK); E(hx, y + 0.3, 7.4, 2.1, shade(hx, y - 2, hx, y + 3, "#02080f", "#14456b"));
       var rip = (time * 0.8) % 1; g.globalAlpha = 1 - rip; E(hx, y + 0.5, 1.5 + rip * 4.5, 0.4 + rip * 1.2, null, "#9fd2f5"); g.globalAlpha = 1;
@@ -361,21 +362,199 @@
       return true;
     });
   }
-  function snowman(x, y) {
-    var w = Math.sin(clock * 3);
-    shadow(x, y, 14);
-    function ball(cx, cy, r) { var q = g.createRadialGradient(cx - r * 0.4, cy - r * 0.45, r * 0.2, cx, cy, r); q.addColorStop(0, "#ffffff"); q.addColorStop(1, "#bfd4ea"); E(cx, cy, r, r * 0.95, q, INK); }
-    L([x - 3.4, y - 9, x - 7.4, y - 10.2], "#8a5a34", 0.65); L([x - 6, y - 9.8, x - 6.8, y - 11.8], "#8a5a34", 0.45);
-    L([x + 3.4, y - 9, x + 6.8, y - 10.6 - w, x + 7.8, y - 13 - w * 1.6], "#8a5a34", 0.65); L([x + 7.2, y - 11.6 - w, x + 9.2, y - 12.2 - w], "#8a5a34", 0.45);
-    ball(x, y - 4, 5.4); ball(x, y - 10.6, 3.9); ball(x, y - 16, 3.1);
-    E(x + 0.2, y - 10.4, 0.45, 0.45, "#20242c"); E(x + 0.3, y - 8.6, 0.45, 0.45, "#20242c"); E(x + 0.3, y - 5.6, 0.5, 0.5, "#20242c");
-    L([x - 2.8, y - 13.2, x, y - 12.6, x + 2.8, y - 13.2], "#e53945", 1.7); L([x + 1.8, y - 12.8, x + 2.6, y - 9.4], "#e53945", 1.5);
-    L([x - 1.4, y - 13.4, x - 1.2, y - 12.6], "#f4f7fb", 0.45); L([x + 1.9, y - 11.2, x + 2.9, y - 11.4], "#f4f7fb", 0.45);
-    eye(x - 0.7, y - 16.8, 0.45); eye(x + 1.3, y - 16.8, 0.45);
-    P("M" + (x + 0.3) + " " + (y - 16.2) + " L" + (x + 4.4) + " " + (y - 15.3) + " L" + (x + 0.3) + " " + (y - 15) + " Z", "#ff9f2e", INK, 0.3);
-    [-1.3, -0.4, 0.6, 1.5].forEach(function (k, i) { E(x + k, y - 14.4 + (i % 3 ? 0.4 : 0), 0.25, 0.25, "#20242c"); });
-    box(x - 3.6, y - 19.2, 7.2, 1.1, 0.5, "#1a202c", "#56637a"); box(x - 2.3, y - 23, 4.6, 4, 0.5, "#1a202c", "#56637a");
-    R(x - 2.3, y - 20.3, 4.6, 0.9, "#e53945"); L([x - 1.5, y - 22.3, x - 1.5, y - 20.8], "rgba(255,255,255,.3)", 0.4);
+  // ---- a family builds a snowman; when it is done their son is delighted and hugs them ----
+  var CYCLE = 24;
+  function seg(v, a, b) { return clamp((v - a) / (b - a), 0, 1); }
+  function ease(k) { return k * k * (3 - 2 * k); }
+  function mix(a, b, k) { return a + (b - a) * ease(k); }
+  function snowball(cx, cy, r) {
+    var q = g.createRadialGradient(cx - r * 0.4, cy - r * 0.45, r * 0.2, cx, cy, r);
+    q.addColorStop(0, "#ffffff"); q.addColorStop(1, "#bfd4ea"); E(cx, cy, r, r * 0.95, q, INK);
+  }
+  function heart(x, y, r) {
+    P("M" + x + " " + (y + r) + " C" + (x - r * 2) + " " + (y - r * 0.2) + " " + (x - r * 0.7) + " " + (y - r * 1.5) + " " + x + " " + (y - r * 0.4) +
+      " C" + (x + r * 0.7) + " " + (y - r * 1.5) + " " + (x + r * 2) + " " + (y - r * 0.2) + " " + x + " " + (y + r) + " Z", "#ff5a72", "rgba(120,10,30,.75)", 0.35);
+  }
+  // parts: how far each piece of the snowman has come
+  function snowman(x, y, n) {
+    var w = n.done ? Math.sin(clock * 3) : 0;
+    shadow(n.bx, y, 4 + n.br * 2);
+    snowball(n.bx, y - n.br * 0.75, n.br);
+    if (n.arms) {
+      L([x - 3.4, y - 9, x - 7.4, y - 10.2], "#8a5a34", 0.65); L([x - 6, y - 9.8, x - 6.8, y - 11.8], "#8a5a34", 0.45);
+      L([x + 3.4, y - 9, x + 6.8, y - 10.6 - w, x + 7.8, y - 13 - w * 1.6], "#8a5a34", 0.65); L([x + 7.2, y - 11.6 - w, x + 9.2, y - 12.2 - w], "#8a5a34", 0.45);
+    }
+    if (n.mid) snowball(n.mid[0], n.mid[1], 3.9);
+    if (n.buttons) { E(x + 0.2, y - 10.4, 0.45, 0.45, "#20242c"); E(x + 0.3, y - 8.6, 0.45, 0.45, "#20242c"); E(x + 0.3, y - 5.6, 0.5, 0.5, "#20242c"); }
+    if (n.head) snowball(n.head[0], n.head[1], 3.1);
+    if (n.face) {
+      eye(x - 0.7, y - 16.8, 0.45); eye(x + 1.3, y - 16.8, 0.45);
+      P("M" + (x + 0.3) + " " + (y - 16.2) + " L" + (x + 4.4) + " " + (y - 15.3) + " L" + (x + 0.3) + " " + (y - 15) + " Z", "#ff9f2e", INK, 0.3);
+      [-1.3, -0.4, 0.6, 1.5].forEach(function (k, i) { E(x + k, y - 14.4 + (i % 3 ? 0.4 : 0), 0.25, 0.25, "#20242c"); });
+    }
+    if (n.scarf) {
+      L([x - 2.8, y - 13.2, x, y - 12.6, x + 2.8, y - 13.2], "#e53945", 1.7); L([x + 1.8, y - 12.8, x + 2.6, y - 9.4], "#e53945", 1.5);
+      L([x - 1.4, y - 13.4, x - 1.2, y - 12.6], "#f4f7fb", 0.45); L([x + 1.9, y - 11.2, x + 2.9, y - 11.4], "#f4f7fb", 0.45);
+    }
+    if (n.hat) {
+      var hx = n.hat[0], hy = n.hat[1];
+      box(hx - 3.6, hy - 1.2, 7.2, 1.1, 0.5, "#1a202c", "#56637a"); box(hx - 2.3, hy - 5, 4.6, 4, 0.5, "#1a202c", "#56637a");
+      R(hx - 2.3, hy - 2.3, 4.6, 0.9, "#e53945"); L([hx - 1.5, hy - 4.3, hx - 1.5, hy - 2.8], "rgba(255,255,255,.3)", 0.4);
+    }
+  }
+  // x,y = feet. o: kind "dad" | "mum" | "kid", walk (step phase), kneel and bend 0..1,
+  // near/far = hand positions relative to the feet, facing forward
+  function person(x, y, dir, o) {
+    var kid = o.kind === "kid", mum = o.kind === "mum", joy = o.joy;
+    var coat = kid ? "#ffb01f" : mum ? "#c2386b" : "#2f6fbd", dark = darker(coat, 0.68), legc = kid ? "#3c4f7a" : "#2a3348";
+    var H0 = kid ? 3.4 : 6.6, drop = (o.kneel || 0) * (kid ? 1.5 : 3.6), hip = -H0 + drop;
+    var lean = (o.bend || 0) * 3.4, sh = hip - (kid ? 3.6 : 5.6) + (o.bend || 0) * 1.6, hr = kid ? 2.7 : 2.6, hy = sh - hr + 0.2, hx = lean * 1.2;
+    var st = o.walk === undefined ? 0 : Math.sin(o.walk);
+    shadow(x, y, kid ? 7 : 9);
+    at(x, y, dir, 1, function () {
+      var nx = o.near ? o.near[0] : 2.6, ny = o.near ? o.near[1] : hip + 0.4;
+      var fx = o.far ? o.far[0] : -2.8, fy = o.far ? o.far[1] : hip + 0.4;
+      function arm(x0, hx1, hy1, col) {
+        var ex = (x0 + hx1) / 2, ey = (sh + 1.2 + hy1) / 2 + 0.9;
+        L([x0, sh + 1.2, ex, ey, hx1, hy1], INK, kid ? 2 : 2.3); L([x0, sh + 1.2, ex, ey, hx1, hy1], col, kid ? 1.5 : 1.8);
+        E(hx1, hy1, 0.85, 0.85, kid ? "#e53945" : "#20283a", INK);
+      }
+      arm(lean - 1.6, fx, fy, dark);
+      if (mum) { // long hair behind the head
+        P("M" + (hx - 1.8) + " " + (hy - 1.8) + " C" + (hx - 5) + " " + (hy - 0.5) + " " + (hx - 4.4) + " " + (hy + 3.6) + " " + (hx - 3.4) + " " + (hy + 5.2) + " L" + (hx - 0.8) + " " + (hy + 3.4) + " Z", "#6b3a22", INK, 0.35);
+      }
+      // legs and boots
+      [[-1, -st], [1, st]].forEach(function (leg, i) {
+        var col = i ? legc : darker(legc, 0.7);
+        if (o.kneel > 0.5) {
+          L([leg[0] * 0.8, hip, leg[0] * 0.8 + 2.4, -1.1, leg[0] * 0.8 - 1.6, -0.9], col, kid ? 1.5 : 2);
+          box(leg[0] * 0.8 - 3.2, -1.7, 2.4, 1.5, 0.6, "#3b2a20", INK);
+        } else {
+          var px = leg[0] * (kid ? 1.1 : 1.4) + leg[1] * 1.6, py = -0.9 - Math.max(0, leg[1]) * 0.8;
+          L([leg[0] * 0.7, hip, px, py], col, kid ? 1.6 : 2); box(px - 1, py - 0.7, kid ? 2.5 : 2.9, 1.5, 0.6, "#3b2a20", INK);
+        }
+      });
+      // coat
+      var bw = kid ? 2.3 : 2.6, hw = mum ? 3.8 : kid ? 2.8 : 2.9, hem = hip + (mum ? 1.8 : 0.8);
+      P("M" + (lean - bw) + " " + (sh + 0.4) + " Q" + lean + " " + (sh - 0.6) + " " + (lean + bw) + " " + (sh + 0.4) + " L" + hw + " " + hem + " Q0 " + (hem + 1) + " " + (-hw) + " " + hem + " Z", shade(-3, sh, 3, hem, coat, dark), INK);
+      L([lean * 0.9, sh + 0.6, 0.3, hem], "rgba(255,255,255,.35)", 0.35);
+      // head
+      E(hx, hy, hr, hr, "#f3c8a2", INK);
+      if (o.smile) { // eyes closed with joy
+        L([hx + 0.2, hy - 0.1, hx + 0.7, hy - 0.6, hx + 1.2, hy - 0.1], "#141a24", 0.35); L([hx + 1.6, hy - 0.1, hx + 2, hy - 0.55, hx + 2.4, hy - 0.1], "#141a24", 0.35);
+      } else { eye(hx + 0.7, hy - 0.2, 0.4); eye(hx + 1.95, hy - 0.2, 0.35); }
+      E(hx + 0.6, hy + 0.95, 0.65, 0.4, "rgba(232,90,90,.5)");
+      if (joy) E(hx + 1.6, hy + 1.3, 0.75, 0.85, "#8c3b30"); else L([hx + 1, hy + 1.2, hx + 1.6, hy + 1.6, hx + 2.2, hy + 1.2], "#8c3b30", 0.34);
+      if (o.kind === "dad") { // short beard
+        P("M" + (hx - 0.9) + " " + (hy + 0.9) + " Q" + (hx + 0.4) + " " + (hy + 3.5) + " " + (hx + 2.4) + " " + (hy + 1.6) + " Q" + (hx + 1.2) + " " + (hy + 2.2) + " " + (hx - 0.9) + " " + (hy + 0.9) + " Z", "#4a2e1c", INK, 0.3);
+      }
+      // hat
+      var cap = kid ? "#e53945" : mum ? "#8a54d6" : "#1f8a66";
+      P("M" + (hx - 2.8) + " " + (hy - 0.7) + " C" + (hx - 2.8) + " " + (hy - 4.6) + " " + (hx + 2.9) + " " + (hy - 4.6) + " " + (hx + 2.8) + " " + (hy - 0.9) + " Z", cap, INK);
+      box(hx - 2.9, hy - 1.7, 5.8, 1.1, 0.5, "#f4f7fb", INK);
+      if (kid || mum) E(hx - 0.2, hy - 4, 1, 1, "#f4f7fb", INK);
+      arm(lean + 1.6, nx, ny, coat);
+    });
+  }
+  function family(X, y) {
+    var c0 = clock % CYCLE, lift, k;
+    var n = {bx: X, br: 5.4, mid: null, head: null, arms: c0 >= 11, buttons: c0 >= 10.6, face: c0 >= 10, scarf: c0 >= 12.2, hat: null, done: c0 >= 13};
+    // parents: where they stand, facing, pose
+    var dad = {x: X - 11, d: 1, o: {kind: "dad"}}, mum = {x: X + 11, d: -1, o: {kind: "mum"}}, kid = {x: X + 27, d: -1, o: {kind: "kid"}}, ball = null;
+
+    // 0-4s: dad rolls the big snowball into place
+    if (c0 < 4) {
+      k = seg(c0, 0, 3.6); n.br = mix(2, 5.4, k); n.bx = mix(X - 14, X, k);
+      dad.x = n.bx - n.br - 4; dad.o.bend = 1; if (k < 1) dad.o.walk = c0 * 7;
+      dad.o.near = [n.bx - n.br * 0.75 - dad.x, -5.2]; dad.o.far = [n.bx - n.br * 0.75 - dad.x, -3.6];
+    }
+    // 4-7s: dad lifts the middle; 7-10s: mum lifts the head
+    function carry(who, t0, fromDy, to) {
+      var up = seg(c0, t0, t0 + 1), put = seg(c0, t0 + 1, t0 + 2.4);
+      var sx = who.x + who.d * 5.5;
+      var bx = put > 0 ? mix(sx, to[0], put) : sx, by = put > 0 ? mix(fromDy - 9, to[1], put) - Math.sin(put * Math.PI) * 3 : mix(y - 3, fromDy - 9, up);
+      var hand = [(bx - who.x) * who.d - 2.6, by - y + 1.5];
+      if (put < 1) { who.o.near = hand; who.o.far = [hand[0] - 1.2, hand[1] + 0.8]; who.o.bend = 1 - up; }
+      return [bx, by];
+    }
+    if (c0 >= 4) n.mid = c0 < 7 ? carry(dad, 4, y, [X, y - 10.6]) : [X, y - 10.6];
+    if (c0 >= 7) n.head = c0 < 10 ? carry(mum, 7, y, [X, y - 16]) : [X, y - 16];
+    // 10-13s: face, buttons, arms, scarf, then the hat
+    if (c0 >= 10 && c0 < 12.4) {
+      var tap = Math.sin(c0 * 11) * 0.7;
+      mum.x = mix(X + 11, X + 8.5, seg(c0, 10, 10.4)); mum.o.near = [4.6 + tap, -14]; mum.o.far = [3.4, -11 - tap];
+      if (c0 >= 10.8) { dad.x = mix(X - 11, X - 9.5, seg(c0, 10.8, 11)); dad.o.near = [4.4 - tap, -9.4]; }
+    }
+    if (c0 >= 11.2) { // dad brings the top hat
+      k = seg(c0, 11.6, 13);
+      var held = [mix(X - 7, X, k), mix(y - 11, y - 18, k) - Math.sin(k * Math.PI) * 1.5];
+      n.hat = held;
+      if (c0 < 13) { dad.x = X - 9.5; dad.o.near = [held[0] - dad.x - 2.6, held[1] - y - 0.8]; dad.o.far = undefined; }
+    }
+
+    // the son plays: tosses a snowball and hops
+    if (c0 < 13) {
+      var toss = (c0 % 1.6) / 1.6, hop = c0 % 6.4 > 4.8 ? Math.abs(Math.sin(c0 * 7)) * 2.2 : 0;
+      kid.x = X + 27 + Math.sin(c0 * 1.3) * 2.5; kid.d = Math.cos(c0 * 1.3) > 0 ? 1 : -1; kid.lift = hop;
+      kid.o.walk = c0 * 6; kid.o.near = [3.4, -7.4 - (toss < 0.2 ? toss * 8 : 0)]; kid.o.far = [-2.8, -6];
+      var by = y - hop - 9.4 - Math.sin(toss * Math.PI) * 9;
+      ball = [kid.x + kid.d * 3.6, by];
+      if (c0 > 12.4) { kid.d = -1; ball = null; }
+    }
+    // 13-15.6s: it is finished! he jumps for joy while mum and dad come round and kneel
+    if (c0 >= 13) {
+      k = seg(c0, 13.4, 15.2);
+      dad.x = mix(X - 9.5, X + 10, k); mum.x = mix(X + 8.5, X + 22, k);
+      dad.d = 1; mum.d = k < 1 ? 1 : -1;
+      if (k > 0 && k < 1) { dad.o.walk = c0 * 9; mum.o.walk = c0 * 9 + 1; }
+      dad.o.smile = mum.o.smile = true;
+      kid.x = mix(X + 27, X + 33, seg(c0, 13.2, 14));
+      kid.d = -1; kid.o.joy = true;
+      if (c0 < 15.4) {
+        kid.lift = Math.abs(Math.sin((c0 - 13) * 5.2)) * 4;
+        kid.o.near = [3.6, -13.4]; kid.o.far = [-3.8, -13.2];
+      }
+    }
+    if (c0 >= 15.2) { // open arms
+      k = seg(c0, 15.2, 15.7); dad.o.kneel = mum.o.kneel = k; dad.d = 1; mum.d = -1;
+      dad.o.near = [4.4, -7.6]; dad.o.far = [3.2, -9.6]; mum.o.near = [4.4, -7.6]; mum.o.far = [3.2, -9.6];
+    }
+    if (c0 >= 15.4) { // he runs into them
+      k = seg(c0, 15.4, 16.4);
+      kid.x = mix(X + 33, X + 16, k);
+      if (k < 1) { kid.o.walk = c0 * 14; kid.o.near = [4.6, -8]; kid.o.far = [-3, -8.6]; }
+    }
+    var hug = c0 >= 16.4;
+    if (hug) {
+      var sway = Math.sin(c0 * 3.2) * 0.5;
+      dad.x = X + 10.6 + sway; mum.x = X + 21.4 + sway; kid.x = X + 16 + sway; kid.lift = 0;
+      kid.o.smile = true; kid.o.joy = false; kid.o.near = [4.6, -6.6]; kid.o.far = [-4.6, -6.8]; // one arm round each of them
+      dad.o.near = [7.6, -5]; dad.o.far = [6.4, -8]; mum.o.near = [7.6, -4.4]; mum.o.far = [6.4, -8.6];
+    }
+
+    var alpha = Math.min(seg(c0, 0, 0.7), 1 - seg(c0, 23.1, CYCLE));
+    g.save(); g.globalAlpha = alpha;
+    var drawDad = function () { person(dad.x, y + 0.6, dad.d, dad.o); };
+    var drawMum = function () { person(mum.x, y + 0.6, mum.d, mum.o); };
+    var drawKid = function () { person(kid.x, y + 1 - (kid.lift || 0), kid.d, kid.o); };
+    snowman(X, y, n);
+    if (hug) { // the son's arms reach round both parents, their arms close round him
+      drawDad(); drawMum(); drawKid();
+      L([dad.x + 3.4, y - 5.4, kid.x, y - 3.6], INK, 2.1); L([dad.x + 3.4, y - 5.4, kid.x, y - 3.6], "#2f6fbd", 1.6);
+      L([mum.x - 3.4, y - 4.6, kid.x + 0.6, y - 2.6], INK, 2.1); L([mum.x - 3.4, y - 4.6, kid.x + 0.6, y - 2.6], "#c2386b", 1.6);
+      E(kid.x, y - 3.6, 0.85, 0.85, "#20283a", INK); E(kid.x + 0.6, y - 2.6, 0.85, 0.85, "#20283a", INK);
+    } else { drawDad(); drawMum(); drawKid(); }
+    if (ball) E(ball[0], ball[1], 1.5, 1.5, "#ffffff", "rgba(90,130,170,.9)");
+    if (c0 >= 13 && c0 < 15) for (var s = 0; s < 6; s++) {
+      var a = s * 1.047 + c0 * 2, r = 9 + (c0 - 13) * 2;
+      sparkle(X + Math.cos(a) * r, y - 14 + Math.sin(a) * r * 0.7, 1.3, "#ffe56b");
+    }
+    if (hug) for (var h = 0; h < 4; h++) {
+      var u = ((c0 - 16.4) * 0.45 + h * 0.25) % 1;
+      g.globalAlpha = alpha * Math.min(1, (1 - u) * 2.5);
+      heart(kid.x + (h % 2 ? 1 : -1) * (1.5 + u * 5), y - 13 - u * 9, 1.3 + u * 0.7);
+    }
+    g.restore();
   }
   function sparkle(x, y, r, col) {
     P("M" + x + " " + (y - r) + " Q" + x + " " + y + " " + (x + r) + " " + y + " Q" + x + " " + y + " " + x + " " + (y + r) + " Q" + x + " " + y + " " + (x - r) + " " + y + " Q" + x + " " + y + " " + x + " " + (y - r) + " Z", col);
@@ -389,7 +568,7 @@
     E(mx + 0.6, 7, 0.8, 0.8, "#e0d6a6"); E(mx + 2.2, 11.4, 1, 0.8, "#e0d6a6");
   }
   function decor() {
-    snowman(Math.round(W * 0.16), TOP + OFF);
+    family(Math.max(30, Math.round(W * 0.16)), TOP + OFF);
   }
 
   // the still landscape is painted once per size, then reused every frame
