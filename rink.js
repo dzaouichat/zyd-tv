@@ -39,8 +39,14 @@
   function eye(x, y, r) { E(x, y, r, r * 1.15, "#141a24"); E(x + r * 0.3, y - r * 0.4, r * 0.35, r * 0.35, "#fff"); }
   function darker(hex, f) { var n = parseInt(hex.slice(1), 16); return "rgb(" + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(function (v) { return Math.round(v * f); }).join(",") + ")"; }
 
+  // people (and what they hold or build) are drawn small, and smaller the farther back they stand
+  var FAR = 0.6; // the family, up by the snow bank
+  function ps(y) { return clamp(0.65 + (low(y) + OFF - 32) * 0.25 / 14, 0.65, 0.9); }
+  function small(x, y, fn) { var k = ps(y); g.save(); g.translate(x, y); g.scale(k, k); g.translate(-x, -y); fn(); g.restore(); }
+
   // x,y = feet centre
-  function skater(x, y, dir, jersey, helmet, phase, stick) {
+  function skater(x, y, dir, jersey, helmet, phase, stick) { small(x, y, function () { fullSkater(x, y, dir, jersey, helmet, phase, stick); }); }
+  function fullSkater(x, y, dir, jersey, helmet, phase, stick) {
     var s = Math.sin(phase), dark = darker(jersey, 0.66);
     shadow(x, y, 10);
     at(x, y, dir, 1, function () {
@@ -192,13 +198,13 @@
       var side = a.team ? 1 : -1, dx = tx + side * 7 - a.x, dy = ty - a.y, d = Math.hypot(dx, dy) || 1;
       if (d > 1.5) { a.x += dx / d * a.sp * dt; a.y += dy / d * a.sp * dt; a.p += dt * 9; mark(a.x, a.y); }
       a.dir = puck.x >= a.x ? 1 : -1;
-      if (Math.hypot(puck.x - a.x - a.dir * 8, puck.y - a.y) < 4) { puck.vx = (a.team ? -1 : 1) * rnd(30, 70); puck.vy = rnd(-28, 28); }
+      if (Math.hypot(puck.x - a.x - a.dir * 8 * ps(a.y), puck.y - a.y) < 4) { puck.vx = (a.team ? -1 : 1) * rnd(30, 70); puck.vy = rnd(-28, 28); }
       list.push({y: a.y, draw: function () { skater(a.x, a.y, a.dir, a.team ? "#2f7fe0" : "#e53945", a.team ? "#dfe8f2" : "#7d1d24", a.p, true); }});
     });
     [[l, 1], [r, -1]].forEach(function (n, i) {
       var gy = clamp(puck.y, 28, 40);
-      list.push({y: 34, draw: function () { net(n[0], 40, n[1]); }});
-      list.push({y: gy + 1, draw: function () { skater(n[0] + n[1] * 8, gy, n[1], i ? "#2f7fe0" : "#e53945", "#f4f7fb", 0, true); }});
+      list.push({y: 34, draw: function () { small(n[0], 40, function () { net(n[0], 40, n[1]); }); }});
+      list.push({y: gy + 1, draw: function () { skater(n[0] + n[1] * 8 * ps(gy), gy, n[1], i ? "#2f7fe0" : "#e53945", "#f4f7fb", 0, true); }});
     });
     list.push({y: puck.y + 0.5, draw: function () { E(puck.x, puck.y + 0.4, 1.8, 1, "#05070a"); E(puck.x, puck.y - 0.2, 1.8, 0.85, "#28323f", "#8796a8"); E(puck.x - 0.4, puck.y - 0.4, 0.7, 0.25, "#aab8c8"); }});
     return list;
@@ -214,7 +220,7 @@
       if (spin) { dir = Math.floor(time * 12) % 2 ? 1 : -1; R(a.x + Math.cos(time * 14) * 7, low(y) + Math.sin(time * 14) * 2, 0.7, 0.7, "#dff0ff", t); }
       else if (!fall) mark(a.x, y);
       return {y: y, draw: function () {
-        if (fall) { // sitting on the ice, seeing stars
+        if (fall) small(a.x, y, function () { // sitting on the ice, seeing stars
           shadow(a.x, y, 15);
           at(a.x, y, dir, 1, function () {
             L([0, -2.2, 3.8, -3.6, 6.6, -1.6], "#263044", 2); L([0, -1.4, 3, -1.2, 5.6, -0.6], "#161d2c", 2);
@@ -230,7 +236,7 @@
             var sx = a.x + Math.cos(time * 6 + k * 2.1) * 6, sy = y - 16 + Math.sin(time * 6 + k * 2.1) * 2;
             P("M" + sx + " " + (sy - 1.4) + " l0.4 1 l1 0.4 l-1 0.4 l-0.4 1 l-0.4 -1 l-1 -0.4 l1 -0.4 Z", "#ffe56b");
           }
-        } else skater(a.x, y, dir, a.col, "#f4f7fb", a.p, false);
+        }); else skater(a.x, y, dir, a.col, "#f4f7fb", a.p, false);
       }};
     });
   }
@@ -244,7 +250,7 @@
       var rip = (time * 0.8) % 1; g.globalAlpha = 1 - rip; E(hx, y + 0.5, 1.5 + rip * 4.5, 0.4 + rip * 1.2, null, "#9fd2f5"); g.globalAlpha = 1;
       [-8.4, -5, 6.2, 8.2].forEach(function (k, i) { E(hx + k, y + (i % 2 ? 2.4 : -1.6), 1.2, 0.8, "#f4faff", "rgba(90,130,170,.6)"); });
     }});
-    list.push({y: y, draw: function () {
+    list.push({y: y, draw: function () { small(hx, y + 0.4, function () {
       var x = cx - 3, pull = cyc > 3 && cyc < 4.3, tip = pull ? y - 24 : y - 17;
       shadow(x, y + 1, 15);
       box(x - 7, y - 3.4, 9.5, 4.4, 0.6, "#8a5c36", INK); L([x - 7, y - 1.2, x + 2.5, y - 1.2], "#5a3a20", 0.35);
@@ -268,7 +274,7 @@
         E(bx, by, 1.3, 1.5, "#f4f7fb", INK); P("M" + (bx - 1.3) + " " + by + " C" + (bx - 1.3) + " " + (by - 2) + " " + (bx + 1.3) + " " + (by - 2) + " " + (bx + 1.3) + " " + by + " Z", "#e53945");
       }
       if (cyc > 2.2 && cyc < 3) { L([x, y - 26.4, x, y - 23.4], "#ffe56b", 1.3); E(x, y - 21.6, 0.7, 0.7, "#ffe56b"); }
-    }});
+    }); }});
     var caught = Math.min(3, Math.floor(time / 5) + (cyc > 4.3 ? 1 : 0));
     for (var i = 0; i < caught; i++) (function (i) { list.push({y: 46, draw: function () { fish(cx - 26 + i * 9, 45 - (i === caught - 1 && Math.sin(time * 14) > 0.6 ? 2 : 0), i % 2 ? -1 : 1); }}); })(i);
     var px = Math.min(cx + 32, W + 8 - time * 9);
@@ -326,21 +332,21 @@
       a.wait -= dt; a.hit = Math.max(0, a.hit - dt); a.p += dt * 5;
       if (a.wait < 0 && !a.hit) {
         var foes = actors.filter(function (b) { return b.dir !== a.dir; }), f = foes[Math.floor(rnd(0, foes.length))];
-        balls.push({x0: a.x, y0: a.y - 12, x1: f.x, y1: f.y - 9, k: 0, to: f});
+        balls.push({x0: a.x, y0: a.y - 12 * ps(a.y), x1: f.x, y1: f.y - 9 * ps(f.y), k: 0, to: f});
         a.wait = rnd(0.9, 2.2);
       }
       return {y: a.y, draw: function () {
         skater(a.x, a.y - (a.wait > 1.9 ? 2 : 0), a.dir, a.col, "#f4f7fb", a.hit ? 0 : a.p, false);
-        if (a.hit) {
+        if (a.hit) small(a.x, a.y, function () {
           [[-1.5, -12, 2], [1.6, -10.4, 1.7], [-3.4, -9, 1.1], [0.2, -13.8, 0.9], [3.6, -13, 0.7], [-5, -12.6, 0.6]].forEach(function (p) { E(a.x + p[0], a.y + p[1], p[2], p[2] * 0.85, "#ffffff", "rgba(130,170,205,.5)"); });
-        }
+        });
       }};
     });
     balls = balls.filter(function (b) {
       b.k += dt * 1.3;
-      if (b.k >= 1) { b.to.hit = 0.5; burst(b.x1, low(b.y1 + 9) - 9 + OFF, "#ffffff", 8, 16); return false; }
+      if (b.k >= 1) { b.to.hit = 0.5; burst(b.x1, low(b.to.y) - 9 * ps(b.to.y) + OFF, "#ffffff", 8, 16); return false; }
       var x = b.x0 + (b.x1 - b.x0) * b.k, y = b.y0 + (b.y1 - b.y0) * b.k - Math.sin(b.k * Math.PI) * 12;
-      list.push({y: 99, ground: b.y0 + 12 + (b.to.y - b.y0 - 12) * b.k, draw: function () {
+      list.push({y: 99, ground: b.y0 + 12 * ps(b.y0) + (b.to.y - b.y0 - 12 * ps(b.y0)) * b.k, draw: function () {
         var bx = x - (b.x1 - b.x0) * 0.04; E(bx, y + 0.3, 1, 1, "rgba(255,255,255,.45)"); E(bx - (b.x1 - b.x0) * 0.035, y + 0.8, 0.6, 0.6, "rgba(255,255,255,.25)");
         E(x, y, 1.8, 1.8, "#ffffff", "rgba(90,130,170,.8)"); E(x + 0.4, y + 0.5, 0.9, 0.8, "#d6e6f5");
       }});
@@ -534,6 +540,7 @@
 
     var alpha = Math.min(seg(c0, 0, 0.7), 1 - seg(c0, 23.1, CYCLE));
     g.save(); g.globalAlpha = alpha;
+    g.translate(X, y); g.scale(FAR, FAR); g.translate(-X, -y);
     var drawDad = function () { person(dad.x, y + 0.6, dad.d, dad.o); };
     var drawMum = function () { person(mum.x, y + 0.6, mum.d, mum.o); };
     var drawKid = function () { person(kid.x, y + 1 - (kid.lift || 0), kid.d, kid.o); };
