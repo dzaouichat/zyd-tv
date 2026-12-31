@@ -48,7 +48,6 @@ main{position:relative}
 .dl{margin-top:9px;padding:7px 10px;border:1px dashed #5a4a30;border-radius:12px;font-size:.9rem;color:#a9afbd}
 .dl b{color:#ffa435;font-size:1.3rem;letter-spacing:2px;margin-inline-start:6px;user-select:all;unicode-bidi:isolate;direction:ltr;display:inline-block;vertical-align:middle}
 .dl video{display:block;width:100%;max-width:300px;height:auto;aspect-ratio:64/33;margin:7px auto 0;border-radius:8px}
-#s64w{white-space:nowrap}
 .made{flex:none;padding:8px 0 10px;font-size:12px;line-height:1.4;color:#8b93a7;letter-spacing:.3px}
 .lang{flex:none;display:flex;justify-content:center;gap:8px;margin:0 0 10px;position:relative;z-index:11}
 .lang button{font:inherit;font-size:.85rem;line-height:1.3;padding:6px 14px;border-radius:999px;border:1px solid #3a4050;background:#171a22;color:#a9afbd;cursor:pointer;touch-action:manipulation}
@@ -62,7 +61,6 @@ main{position:relative}
 <div class="owl"><img class="base" src="logo.png?v=3" alt="ZYD TV"><img class="eyes" src="eyes.png?v=4" alt=""></div>
 <h1>ZYD TV</h1>
 <p><span id="vw" hidden><span data-i18n="ver">الإصدار</span> <bdi id="ver"></bdi> · </span><span data-i18n="android">أندرويد 7 فأحدث</span></p>
-<a class="btn" href="https://github.com/dzaouichat/zyd-tv/releases/latest/download/app-arm64-v8a-release.apk"><span data-i18n="dl">تحميل التطبيق</span><span id="s64w" hidden> (<bdi id="s64"></bdi>)</span><br><small style="color:#ffe3e5;margin:2px 0 0"><span data-i18n="phones">لأغلب الهواتف الحديثة</span> · <bdi>arm64</bdi></small></a>
 <a class="btn alt" href="https://github.com/dzaouichat/zyd-tv/releases/latest/download/app-armeabi-v7a-release.apk"><span data-i18n="old">نسخة الأجهزة القديمة وأجهزة الأيكون</span><br><small style="margin:2px 0 0"><bdi>32-bit<span id="s32"></span></bdi></small></a>
 <div class="dl"><span data-i18n="code">رمز تطبيق <bdi>Downloader</bdi> للتلفاز:</span><b>6096835</b><video src="demo.mp4?v=2" poster="demo.jpg?v=2" width="640" height="330" autoplay muted loop playsinline preload="metadata" data-i18n-label="video" aria-label="رسم توضيحي: إدخال الرمز 6096835 في Downloader ثم التحميل والتثبيت"></video></div>
 <div class="count">
@@ -77,9 +75,9 @@ main{position:relative}
 <script>
 (function () {
   var T = {
-    ar: {title: "ZYD TV | تحميل التطبيق", ver: "الإصدار", android: "أندرويد 7 فأحدث", dl: "تحميل التطبيق", phones: "لأغلب الهواتف الحديثة", old: "نسخة الأجهزة القديمة وأجهزة الأيكون", code: "رمز تطبيق <bdi>Downloader</bdi> للتلفاز:", count: "عدد التحميلات", fb: "فيسبوك", tg: "تلغرام", na: "غير متاح الآن", video: "رسم توضيحي: إدخال الرمز 6096835 في Downloader ثم التحميل والتثبيت"},
-    en: {title: "ZYD TV | Download the app", ver: "Version", android: "Android 7 and newer", dl: "Download the app", phones: "For most recent phones", old: "Version for older devices and Icone receivers", code: "<bdi>Downloader</bdi> app code for TV:", count: "Downloads", fb: "Facebook", tg: "Telegram", na: "Unavailable right now", video: "Illustration: entering code 6096835 in Downloader, then downloading and installing"},
-    fr: {title: "ZYD TV | Télécharger l'application", ver: "Version", android: "Android 7 et plus", dl: "Télécharger l'application", phones: "Pour la plupart des téléphones récents", old: "Version pour anciens appareils et récepteurs Icone", code: "Code <bdi>Downloader</bdi> pour la TV :", count: "Nombre de téléchargements", fb: "Facebook", tg: "Telegram", na: "Indisponible pour le moment", video: "Illustration : saisie du code 6096835 dans Downloader, puis téléchargement et installation"}
+    ar: {title: "ZYD TV | تحميل التطبيق", ver: "الإصدار", android: "أندرويد 7 فأحدث", old: "نسخة الأجهزة القديمة وأجهزة الأيكون", code: "رمز تطبيق <bdi>Downloader</bdi> للتلفاز:", count: "عدد التحميلات", fb: "فيسبوك", tg: "تلغرام", na: "غير متاح الآن", video: "رسم توضيحي: إدخال الرمز 6096835 في Downloader ثم التحميل والتثبيت"},
+    en: {title: "ZYD TV | Download the app", ver: "Version", android: "Android 7 and newer", old: "Version for older devices and Icone receivers", code: "<bdi>Downloader</bdi> app code for TV:", count: "Downloads", fb: "Facebook", tg: "Telegram", na: "Unavailable right now", video: "Illustration: entering code 6096835 in Downloader, then downloading and installing"},
+    fr: {title: "ZYD TV | Télécharger l'application", ver: "Version", android: "Android 7 et plus", old: "Version pour anciens appareils et récepteurs Icone", code: "Code <bdi>Downloader</bdi> pour la TV :", count: "Nombre de téléchargements", fb: "Facebook", tg: "Telegram", na: "Indisponible pour le moment", video: "Illustration : saisie du code 6096835 dans Downloader, puis téléchargement et installation"}
   };
   var lang = "ar";
   try { var s = localStorage.getItem("zyd-lang"); if (T.hasOwnProperty(s)) lang = s; } catch (e) {}
@@ -121,8 +119,7 @@ main{position:relative}
     rel.assets.forEach(function (a) { size[a.name] = (a.size / 1048576).toFixed(1) + " MB"; });
     document.getElementById("ver").textContent = rel.tag_name.replace(/^v/, "");
     document.getElementById("vw").hidden = false;
-    var a = size["app-arm64-v8a-release.apk"], b = size["app-armeabi-v7a-release.apk"];
-    if (a) { document.getElementById("s64").textContent = a; document.getElementById("s64w").hidden = false; }
+    var b = size["app-armeabi-v7a-release.apk"];
     if (b) document.getElementById("s32").textContent = " · " + b;
   }
   function load(retry) {
